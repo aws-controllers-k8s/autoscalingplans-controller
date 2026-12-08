@@ -1,0 +1,5 @@
+ignore:
+  resource_names:
+      - ScalingPlan
+sdk_names:
+  model_name: auto-scaling-plans
