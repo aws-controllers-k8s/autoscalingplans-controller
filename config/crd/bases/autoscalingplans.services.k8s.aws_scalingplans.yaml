@@ -1,0 +1,411 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.19.0
+  name: scalingplans.autoscalingplans.services.k8s.aws
+spec:
+  group: autoscalingplans.services.k8s.aws
+  names:
+    kind: ScalingPlan
+    listKind: ScalingPlanList
+    plural: scalingplans
+    singular: scalingplan
+  scope: Namespaced
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.statusCode
+      name: STATUS
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: ScalingPlan is the Schema for the ScalingPlans API
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: |-
+              ScalingPlanSpec defines the desired state of ScalingPlan.
+
+              Represents a scaling plan.
+            properties:
+              applicationSource:
+                description: |-
+                  A CloudFormation stack or set of tags. You can create one scaling plan per
+                  application source.
+
+                  For more information, see ApplicationSource (https://docs.aws.amazon.com/autoscaling/plans/APIReference/API_ApplicationSource.html)
+                  in the AWS Auto Scaling API Reference.
+                properties:
+                  cloudFormationStackARN:
+                    type: string
+                  tagFilters:
+                    items:
+                      description: Represents a tag.
+                      properties:
+                        key:
+                          type: string
+                        values:
+                          items:
+                            type: string
+                          type: array
+                      type: object
+                    type: array
+                type: object
+              scalingInstructions:
+                description: |-
+                  The scaling instructions.
+
+                  For more information, see ScalingInstruction (https://docs.aws.amazon.com/autoscaling/plans/APIReference/API_ScalingInstruction.html)
+                  in the AWS Auto Scaling API Reference.
+                items:
+                  description: |-
+                    Describes a scaling instruction for a scalable resource in a scaling plan.
+                    Each scaling instruction applies to one resource.
+
+                    AWS Auto Scaling creates target tracking scaling policies based on the scaling
+                    instructions. Target tracking scaling policies adjust the capacity of your
+                    scalable resource as required to maintain resource utilization at the target
+                    value that you specified.
+
+                    AWS Auto Scaling also configures predictive scaling for your Amazon EC2 Auto
+                    Scaling groups using a subset of parameters, including the load metric, the
+                    scaling metric, the target value for the scaling metric, the predictive scaling
+                    mode (forecast and scale or forecast only), and the desired behavior when
+                    the forecast capacity exceeds the maximum capacity of the resource. With
+                    predictive scaling, AWS Auto Scaling generates forecasts with traffic predictions
+                    for the two days ahead and schedules scaling actions that proactively add
+                    and remove resource capacity to match the forecast.
+
+                    We recommend waiting a minimum of 24 hours after creating an Auto Scaling
+                    group to configure predictive scaling. At minimum, there must be 24 hours
+                    of historical data to generate a forecast. For more information, see Best
+                    Practices for AWS Auto Scaling (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-best-practices.html)
+                    in the AWS Auto Scaling User Guide.
+                  properties:
+                    customizedLoadMetricSpecification:
+                      description: |-
+                        Represents a CloudWatch metric of your choosing that can be used for predictive
+                        scaling.
+
+                        For predictive scaling to work with a customized load metric specification,
+                        AWS Auto Scaling needs access to the Sum and Average statistics that CloudWatch
+                        computes from metric data.
+
+                        When you choose a load metric, make sure that the required Sum and Average
+                        statistics for your metric are available in CloudWatch and that they provide
+                        relevant data for predictive scaling. The Sum statistic must represent the
+                        total load on the resource, and the Average statistic must represent the
+                        average load per capacity unit of the resource. For example, there is a metric
+                        that counts the number of requests processed by your Auto Scaling group.
+                        If the Sum statistic represents the total request count processed by the
+                        group, then the Average statistic for the specified metric must represent
+                        the average request count processed by each instance of the group.
+
+                        If you publish your own metrics, you can aggregate the data points at a given
+                        interval and then publish the aggregated data points to CloudWatch. Before
+                        AWS Auto Scaling generates the forecast, it sums up all the metric data points
+                        that occurred within each hour to match the granularity period that is used
+                        in the forecast (60 minutes).
+
+                        For information about terminology, available metrics, or how to publish new
+                        metrics, see Amazon CloudWatch Concepts (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html)
+                        in the Amazon CloudWatch User Guide.
+
+                        After creating your scaling plan, you can use the AWS Auto Scaling console
+                        to visualize forecasts for the specified metric. For more information, see
+                        View Scaling Information for a Resource (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-create-scaling-plan.html#gs-view-resource)
+                        in the AWS Auto Scaling User Guide.
+                      properties:
+                        dimensions:
+                          items:
+                            description: Represents a dimension for a customized metric.
+                            properties:
+                              name:
+                                type: string
+                              value:
+                                type: string
+                            type: object
+                          type: array
+                        metricName:
+                          type: string
+                        namespace:
+                          type: string
+                        statistic:
+                          type: string
+                        unit:
+                          type: string
+                      type: object
+                    disableDynamicScaling:
+                      type: boolean
+                    maxCapacity:
+                      format: int64
+                      type: integer
+                    minCapacity:
+                      format: int64
+                      type: integer
+                    predefinedLoadMetricSpecification:
+                      description: |-
+                        Represents a predefined metric that can be used for predictive scaling.
+
+                        After creating your scaling plan, you can use the AWS Auto Scaling console
+                        to visualize forecasts for the specified metric. For more information, see
+                        View Scaling Information for a Resource (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-create-scaling-plan.html#gs-view-resource)
+                        in the AWS Auto Scaling User Guide.
+                      properties:
+                        predefinedLoadMetricType:
+                          type: string
+                        resourceLabel:
+                          type: string
+                      type: object
+                    predictiveScalingMaxCapacityBehavior:
+                      type: string
+                    predictiveScalingMaxCapacityBuffer:
+                      format: int64
+                      type: integer
+                    predictiveScalingMode:
+                      type: string
+                    resourceID:
+                      type: string
+                    scalableDimension:
+                      type: string
+                    scalingPolicyUpdateBehavior:
+                      type: string
+                    scheduledActionBufferTime:
+                      format: int64
+                      type: integer
+                    serviceNamespace:
+                      type: string
+                    targetTrackingConfigurations:
+                      items:
+                        description: |-
+                          Describes a target tracking configuration to use with AWS Auto Scaling. Used
+                          with ScalingInstruction and ScalingPolicy.
+                        properties:
+                          customizedScalingMetricSpecification:
+                            description: |-
+                              Represents a CloudWatch metric of your choosing that can be used for dynamic
+                              scaling as part of a target tracking scaling policy.
+
+                              To create your customized scaling metric specification:
+
+                                 * Add values for each required parameter from CloudWatch. You can use
+                                 an existing metric, or a new metric that you create. To use your own metric,
+                                 you must first publish the metric to CloudWatch. For more information,
+                                 see Publish Custom Metrics (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html)
+                                 in the Amazon CloudWatch User Guide.
+
+                                 * Choose a metric that changes proportionally with capacity. The value
+                                 of the metric should increase or decrease in inverse proportion to the
+                                 number of capacity units. That is, the value of the metric should decrease
+                                 when capacity increases.
+
+                              For information about terminology, available metrics, or how to publish new
+                              metrics, see Amazon CloudWatch Concepts (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html)
+                              in the Amazon CloudWatch User Guide.
+                            properties:
+                              dimensions:
+                                items:
+                                  description: Represents a dimension for a customized
+                                    metric.
+                                  properties:
+                                    name:
+                                      type: string
+                                    value:
+                                      type: string
+                                  type: object
+                                type: array
+                              metricName:
+                                type: string
+                              namespace:
+                                type: string
+                              statistic:
+                                type: string
+                              unit:
+                                type: string
+                            type: object
+                          disableScaleIn:
+                            type: boolean
+                          estimatedInstanceWarmup:
+                            format: int64
+                            type: integer
+                          predefinedScalingMetricSpecification:
+                            description: |-
+                              Represents a predefined metric that can be used for dynamic scaling as part
+                              of a target tracking scaling policy.
+                            properties:
+                              predefinedScalingMetricType:
+                                type: string
+                              resourceLabel:
+                                type: string
+                            type: object
+                          scaleInCooldown:
+                            format: int64
+                            type: integer
+                          scaleOutCooldown:
+                            format: int64
+                            type: integer
+                          targetValue:
+                            type: number
+                        type: object
+                      type: array
+                  type: object
+                type: array
+              scalingPlanName:
+                description: |-
+                  The name of the scaling plan. Names cannot contain vertical bars, colons,
+                  or forward slashes.
+
+                  Regex Pattern: `^[\p{Print}&&[^|:/]]+$`
+                type: string
+                x-kubernetes-validations:
+                - message: Value is immutable once set
+                  rule: self == oldSelf
+            required:
+            - applicationSource
+            - scalingInstructions
+            - scalingPlanName
+            type: object
+          status:
+            description: ScalingPlanStatus defines the observed state of ScalingPlan
+            properties:
+              ackResourceMetadata:
+                description: |-
+                  All CRs managed by ACK have a common `Status.ACKResourceMetadata` member
+                  that is used to contain resource sync state, account ownership,
+                  constructed ARN for the resource
+                properties:
+                  arn:
+                    description: |-
+                      ARN is the Amazon Resource Name for the resource. This is a
+                      globally-unique identifier and is set only by the ACK service controller
+                      once the controller has orchestrated the creation of the resource OR
+                      when it has verified that an "adopted" resource (a resource where the
+                      ARN annotation was set by the Kubernetes user on the CR) exists and
+                      matches the supplied CR's Spec field values.
+                      https://github.com/aws/aws-controllers-k8s/issues/270
+                    type: string
+                  ownerAccountID:
+                    description: |-
+                      OwnerAccountID is the AWS Account ID of the account that owns the
+                      backend AWS service API resource.
+                    type: string
+                  partition:
+                    description: Partition is the AWS partition in which the resource
+                      exists or will exist
+                    type: string
+                  region:
+                    description: Region is the AWS region in which the resource exists
+                      or will exist.
+                    type: string
+                required:
+                - ownerAccountID
+                - region
+                type: object
+              conditions:
+                description: |-
+                  All CRs managed by ACK have a common `Status.Conditions` member that
+                  contains a collection of `ackv1alpha1.Condition` objects that describe
+                  the various terminal states of the CR and its backend AWS service API
+                  resource
+                items:
+                  description: |-
+                    Condition is the common struct used by all CRDs managed by ACK service
+                    controllers to indicate terminal states  of the CR and its backend AWS
+                    service API resource
+                  properties:
+                    lastTransitionTime:
+                      description: Last time the condition transitioned from one status
+                        to another.
+                      format: date-time
+                      type: string
+                    message:
+                      description: A human readable message indicating details about
+                        the transition.
+                      type: string
+                    observedGeneration:
+                      description: |-
+                        observedGeneration represents the .metadata.generation that the condition was set based upon.
+                        For instance, if .metadata.generation is currently 12, but the .status.conditions[x].observedGeneration
+                        is 9, the condition is out of date with respect to the current state of the instance.
+                      format: int64
+                      type: integer
+                    reason:
+                      description: The reason for the condition's last transition.
+                      type: string
+                    status:
+                      description: Status of the condition, one of True, False, Unknown.
+                      type: string
+                    type:
+                      description: Type is the type of the Condition
+                      type: string
+                  required:
+                  - status
+                  - type
+                  type: object
+                type: array
+              creationTime:
+                description: The Unix time stamp when the scaling plan was created.
+                format: date-time
+                type: string
+              scalingPlanVersion:
+                description: |-
+                  The version number of the scaling plan. This value is always 1. Currently,
+                  you cannot have multiple scaling plan versions.
+                format: int64
+                type: integer
+              statusCode:
+                description: |-
+                  The status of the scaling plan.
+
+                     * Active - The scaling plan is active.
+
+                     * ActiveWithProblems - The scaling plan is active, but the scaling configuration
+                     for one or more resources could not be applied.
+
+                     * CreationInProgress - The scaling plan is being created.
+
+                     * CreationFailed - The scaling plan could not be created.
+
+                     * DeletionInProgress - The scaling plan is being deleted.
+
+                     * DeletionFailed - The scaling plan could not be deleted.
+
+                     * UpdateInProgress - The scaling plan is being updated.
+
+                     * UpdateFailed - The scaling plan could not be updated.
+                type: string
+              statusMessage:
+                description: |-
+                  A simple message about the current status of the scaling plan.
+
+                  Regex Pattern: `^[\u0020-\uD7FF\uE000-\uFFFD\uD800\uDC00-\uDBFF\uDFFF\r\n\t]*$`
+                type: string
+              statusStartTime:
+                description: The Unix time stamp when the scaling plan entered the
+                  current status.
+                format: date-time
+                type: string
+            type: object
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

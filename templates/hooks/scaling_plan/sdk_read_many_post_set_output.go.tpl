@@ -1,0 +1,1 @@
+setFailedStatusCondition(&resource{ko})

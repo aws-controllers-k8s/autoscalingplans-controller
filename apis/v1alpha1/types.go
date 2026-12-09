@@ -25,3 +25,250 @@ var (
 	_ = &metav1.Time{}
 	_ = ackv1alpha1.AWSAccountID("")
 )
+
+// Represents an application source.
+type ApplicationSource struct {
+	CloudFormationStackARN *string      `json:"cloudFormationStackARN,omitempty"`
+	TagFilters             []*TagFilter `json:"tagFilters,omitempty"`
+}
+
+// Represents a CloudWatch metric of your choosing that can be used for predictive
+// scaling.
+//
+// For predictive scaling to work with a customized load metric specification,
+// AWS Auto Scaling needs access to the Sum and Average statistics that CloudWatch
+// computes from metric data.
+//
+// When you choose a load metric, make sure that the required Sum and Average
+// statistics for your metric are available in CloudWatch and that they provide
+// relevant data for predictive scaling. The Sum statistic must represent the
+// total load on the resource, and the Average statistic must represent the
+// average load per capacity unit of the resource. For example, there is a metric
+// that counts the number of requests processed by your Auto Scaling group.
+// If the Sum statistic represents the total request count processed by the
+// group, then the Average statistic for the specified metric must represent
+// the average request count processed by each instance of the group.
+//
+// If you publish your own metrics, you can aggregate the data points at a given
+// interval and then publish the aggregated data points to CloudWatch. Before
+// AWS Auto Scaling generates the forecast, it sums up all the metric data points
+// that occurred within each hour to match the granularity period that is used
+// in the forecast (60 minutes).
+//
+// For information about terminology, available metrics, or how to publish new
+// metrics, see Amazon CloudWatch Concepts (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html)
+// in the Amazon CloudWatch User Guide.
+//
+// After creating your scaling plan, you can use the AWS Auto Scaling console
+// to visualize forecasts for the specified metric. For more information, see
+// View Scaling Information for a Resource (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-create-scaling-plan.html#gs-view-resource)
+// in the AWS Auto Scaling User Guide.
+type CustomizedLoadMetricSpecification struct {
+	Dimensions []*MetricDimension `json:"dimensions,omitempty"`
+	MetricName *string            `json:"metricName,omitempty"`
+	Namespace  *string            `json:"namespace,omitempty"`
+	Statistic  *string            `json:"statistic,omitempty"`
+	Unit       *string            `json:"unit,omitempty"`
+}
+
+// Represents a CloudWatch metric of your choosing that can be used for dynamic
+// scaling as part of a target tracking scaling policy.
+//
+// To create your customized scaling metric specification:
+//
+//   - Add values for each required parameter from CloudWatch. You can use
+//     an existing metric, or a new metric that you create. To use your own metric,
+//     you must first publish the metric to CloudWatch. For more information,
+//     see Publish Custom Metrics (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html)
+//     in the Amazon CloudWatch User Guide.
+//
+//   - Choose a metric that changes proportionally with capacity. The value
+//     of the metric should increase or decrease in inverse proportion to the
+//     number of capacity units. That is, the value of the metric should decrease
+//     when capacity increases.
+//
+// For information about terminology, available metrics, or how to publish new
+// metrics, see Amazon CloudWatch Concepts (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html)
+// in the Amazon CloudWatch User Guide.
+type CustomizedScalingMetricSpecification struct {
+	Dimensions []*MetricDimension `json:"dimensions,omitempty"`
+	MetricName *string            `json:"metricName,omitempty"`
+	Namespace  *string            `json:"namespace,omitempty"`
+	Statistic  *string            `json:"statistic,omitempty"`
+	Unit       *string            `json:"unit,omitempty"`
+}
+
+// Represents a single value in the forecast data used for predictive scaling.
+type Datapoint struct {
+	Timestamp *metav1.Time `json:"timestamp,omitempty"`
+	Value     *float64     `json:"value,omitempty"`
+}
+
+// Represents a dimension for a customized metric.
+type MetricDimension struct {
+	Name  *string `json:"name,omitempty"`
+	Value *string `json:"value,omitempty"`
+}
+
+// Represents a predefined metric that can be used for predictive scaling.
+//
+// After creating your scaling plan, you can use the AWS Auto Scaling console
+// to visualize forecasts for the specified metric. For more information, see
+// View Scaling Information for a Resource (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-create-scaling-plan.html#gs-view-resource)
+// in the AWS Auto Scaling User Guide.
+type PredefinedLoadMetricSpecification struct {
+	PredefinedLoadMetricType *string `json:"predefinedLoadMetricType,omitempty"`
+	ResourceLabel            *string `json:"resourceLabel,omitempty"`
+}
+
+// Represents a predefined metric that can be used for dynamic scaling as part
+// of a target tracking scaling policy.
+type PredefinedScalingMetricSpecification struct {
+	PredefinedScalingMetricType *string `json:"predefinedScalingMetricType,omitempty"`
+	ResourceLabel               *string `json:"resourceLabel,omitempty"`
+}
+
+// Describes a scaling instruction for a scalable resource in a scaling plan.
+// Each scaling instruction applies to one resource.
+//
+// AWS Auto Scaling creates target tracking scaling policies based on the scaling
+// instructions. Target tracking scaling policies adjust the capacity of your
+// scalable resource as required to maintain resource utilization at the target
+// value that you specified.
+//
+// AWS Auto Scaling also configures predictive scaling for your Amazon EC2 Auto
+// Scaling groups using a subset of parameters, including the load metric, the
+// scaling metric, the target value for the scaling metric, the predictive scaling
+// mode (forecast and scale or forecast only), and the desired behavior when
+// the forecast capacity exceeds the maximum capacity of the resource. With
+// predictive scaling, AWS Auto Scaling generates forecasts with traffic predictions
+// for the two days ahead and schedules scaling actions that proactively add
+// and remove resource capacity to match the forecast.
+//
+// We recommend waiting a minimum of 24 hours after creating an Auto Scaling
+// group to configure predictive scaling. At minimum, there must be 24 hours
+// of historical data to generate a forecast. For more information, see Best
+// Practices for AWS Auto Scaling (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-best-practices.html)
+// in the AWS Auto Scaling User Guide.
+type ScalingInstruction struct {
+	// Represents a CloudWatch metric of your choosing that can be used for predictive
+	// scaling.
+	//
+	// For predictive scaling to work with a customized load metric specification,
+	// AWS Auto Scaling needs access to the Sum and Average statistics that CloudWatch
+	// computes from metric data.
+	//
+	// When you choose a load metric, make sure that the required Sum and Average
+	// statistics for your metric are available in CloudWatch and that they provide
+	// relevant data for predictive scaling. The Sum statistic must represent the
+	// total load on the resource, and the Average statistic must represent the
+	// average load per capacity unit of the resource. For example, there is a metric
+	// that counts the number of requests processed by your Auto Scaling group.
+	// If the Sum statistic represents the total request count processed by the
+	// group, then the Average statistic for the specified metric must represent
+	// the average request count processed by each instance of the group.
+	//
+	// If you publish your own metrics, you can aggregate the data points at a given
+	// interval and then publish the aggregated data points to CloudWatch. Before
+	// AWS Auto Scaling generates the forecast, it sums up all the metric data points
+	// that occurred within each hour to match the granularity period that is used
+	// in the forecast (60 minutes).
+	//
+	// For information about terminology, available metrics, or how to publish new
+	// metrics, see Amazon CloudWatch Concepts (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html)
+	// in the Amazon CloudWatch User Guide.
+	//
+	// After creating your scaling plan, you can use the AWS Auto Scaling console
+	// to visualize forecasts for the specified metric. For more information, see
+	// View Scaling Information for a Resource (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-create-scaling-plan.html#gs-view-resource)
+	// in the AWS Auto Scaling User Guide.
+	CustomizedLoadMetricSpecification *CustomizedLoadMetricSpecification `json:"customizedLoadMetricSpecification,omitempty"`
+	DisableDynamicScaling             *bool                              `json:"disableDynamicScaling,omitempty"`
+	MaxCapacity                       *int64                             `json:"maxCapacity,omitempty"`
+	MinCapacity                       *int64                             `json:"minCapacity,omitempty"`
+	// Represents a predefined metric that can be used for predictive scaling.
+	//
+	// After creating your scaling plan, you can use the AWS Auto Scaling console
+	// to visualize forecasts for the specified metric. For more information, see
+	// View Scaling Information for a Resource (https://docs.aws.amazon.com/autoscaling/plans/userguide/gs-create-scaling-plan.html#gs-view-resource)
+	// in the AWS Auto Scaling User Guide.
+	PredefinedLoadMetricSpecification    *PredefinedLoadMetricSpecification `json:"predefinedLoadMetricSpecification,omitempty"`
+	PredictiveScalingMaxCapacityBehavior *string                            `json:"predictiveScalingMaxCapacityBehavior,omitempty"`
+	PredictiveScalingMaxCapacityBuffer   *int64                             `json:"predictiveScalingMaxCapacityBuffer,omitempty"`
+	PredictiveScalingMode                *string                            `json:"predictiveScalingMode,omitempty"`
+	ResourceID                           *string                            `json:"resourceID,omitempty"`
+	ScalableDimension                    *string                            `json:"scalableDimension,omitempty"`
+	ScalingPolicyUpdateBehavior          *string                            `json:"scalingPolicyUpdateBehavior,omitempty"`
+	ScheduledActionBufferTime            *int64                             `json:"scheduledActionBufferTime,omitempty"`
+	ServiceNamespace                     *string                            `json:"serviceNamespace,omitempty"`
+	TargetTrackingConfigurations         []*TargetTrackingConfiguration     `json:"targetTrackingConfigurations,omitempty"`
+}
+
+// Represents a scalable resource.
+type ScalingPlanResource struct {
+	ResourceID           *string `json:"resourceID,omitempty"`
+	ScalableDimension    *string `json:"scalableDimension,omitempty"`
+	ScalingPlanName      *string `json:"scalingPlanName,omitempty"`
+	ScalingPlanVersion   *int64  `json:"scalingPlanVersion,omitempty"`
+	ScalingStatusMessage *string `json:"scalingStatusMessage,omitempty"`
+	ServiceNamespace     *string `json:"serviceNamespace,omitempty"`
+}
+
+// Represents a scaling plan.
+type ScalingPlan_SDK struct {
+	// Represents an application source.
+	ApplicationSource   *ApplicationSource    `json:"applicationSource,omitempty"`
+	CreationTime        *metav1.Time          `json:"creationTime,omitempty"`
+	ScalingInstructions []*ScalingInstruction `json:"scalingInstructions,omitempty"`
+	ScalingPlanName     *string               `json:"scalingPlanName,omitempty"`
+	ScalingPlanVersion  *int64                `json:"scalingPlanVersion,omitempty"`
+	StatusCode          *string               `json:"statusCode,omitempty"`
+	StatusMessage       *string               `json:"statusMessage,omitempty"`
+	StatusStartTime     *metav1.Time          `json:"statusStartTime,omitempty"`
+}
+
+// Represents a scaling policy.
+type ScalingPolicy struct {
+	// Describes a target tracking configuration to use with AWS Auto Scaling. Used
+	// with ScalingInstruction and ScalingPolicy.
+	TargetTrackingConfiguration *TargetTrackingConfiguration `json:"targetTrackingConfiguration,omitempty"`
+}
+
+// Represents a tag.
+type TagFilter struct {
+	Key    *string   `json:"key,omitempty"`
+	Values []*string `json:"values,omitempty"`
+}
+
+// Describes a target tracking configuration to use with AWS Auto Scaling. Used
+// with ScalingInstruction and ScalingPolicy.
+type TargetTrackingConfiguration struct {
+	// Represents a CloudWatch metric of your choosing that can be used for dynamic
+	// scaling as part of a target tracking scaling policy.
+	//
+	// To create your customized scaling metric specification:
+	//
+	//    * Add values for each required parameter from CloudWatch. You can use
+	//    an existing metric, or a new metric that you create. To use your own metric,
+	//    you must first publish the metric to CloudWatch. For more information,
+	//    see Publish Custom Metrics (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/publishingMetrics.html)
+	//    in the Amazon CloudWatch User Guide.
+	//
+	//    * Choose a metric that changes proportionally with capacity. The value
+	//    of the metric should increase or decrease in inverse proportion to the
+	//    number of capacity units. That is, the value of the metric should decrease
+	//    when capacity increases.
+	//
+	// For information about terminology, available metrics, or how to publish new
+	// metrics, see Amazon CloudWatch Concepts (https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html)
+	// in the Amazon CloudWatch User Guide.
+	CustomizedScalingMetricSpecification *CustomizedScalingMetricSpecification `json:"customizedScalingMetricSpecification,omitempty"`
+	DisableScaleIn                       *bool                                 `json:"disableScaleIn,omitempty"`
+	EstimatedInstanceWarmup              *int64                                `json:"estimatedInstanceWarmup,omitempty"`
+	// Represents a predefined metric that can be used for dynamic scaling as part
+	// of a target tracking scaling policy.
+	PredefinedScalingMetricSpecification *PredefinedScalingMetricSpecification `json:"predefinedScalingMetricSpecification,omitempty"`
+	ScaleInCooldown                      *int64                                `json:"scaleInCooldown,omitempty"`
+	ScaleOutCooldown                     *int64                                `json:"scaleOutCooldown,omitempty"`
+	TargetValue                          *float64                              `json:"targetValue,omitempty"`
+}

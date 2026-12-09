@@ -9,6 +9,7 @@ rules:
 - apiGroups:
   - autoscalingplans.services.k8s.aws
   resources:
+  - scalingplans
   verbs:
   - get
   - list
