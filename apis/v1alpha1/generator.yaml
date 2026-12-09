@@ -1,5 +1,79 @@
-ignore:
-  resource_names:
-      - ScalingPlan
 sdk_names:
   model_name: auto-scaling-plans
+resources:
+  ScalingPlan:
+    tags:
+      ignore: true
+    hooks:
+      delta_pre_compare:
+        template_path: hooks/scaling_plan/delta_pre_compare.go.tpl
+      sdk_create_post_set_output:
+        template_path: hooks/scaling_plan/sdk_create_post_set_output.go.tpl
+      sdk_update_post_set_output:
+        template_path: hooks/scaling_plan/sdk_update_post_set_output.go.tpl
+      sdk_read_many_post_set_output:
+        template_path: hooks/scaling_plan/sdk_read_many_post_set_output.go.tpl
+      sdk_delete_post_request:
+        template_path: hooks/scaling_plan/sdk_delete_post_request.go.tpl
+    fields:
+      ScalingPlanName:
+        is_primary_key: true
+        is_immutable: true
+      # Compared in the delta_pre_compare hook, which normalizes the
+      # server-side defaults and ordering of the instructions.
+      ScalingInstructions:
+        compare:
+          is_ignored: true
+      StatusCode:
+        is_read_only: true
+        from:
+          operation: DescribeScalingPlans
+          path: ScalingPlans.StatusCode
+        print:
+          name: STATUS
+      StatusMessage:
+        is_read_only: true
+        from:
+          operation: DescribeScalingPlans
+          path: ScalingPlans.StatusMessage
+      StatusStartTime:
+        is_read_only: true
+        from:
+          operation: DescribeScalingPlans
+          path: ScalingPlans.StatusStartTime
+      CreationTime:
+        is_read_only: true
+        from:
+          operation: DescribeScalingPlans
+          path: ScalingPlans.CreationTime
+    exceptions:
+      errors:
+        404:
+          code: ObjectNotFoundException
+      # ConcurrentUpdateException is deliberately not terminal: it is transient
+      # and the resource should be requeued.
+      terminal_codes:
+        - ValidationException
+        - LimitExceededException
+    synced:
+      when:
+        - path: Status.StatusCode
+          in:
+            - Active
+            - ActiveWithProblems
+    updateable:
+      when:
+        - path: Status.StatusCode
+          in:
+            - Active
+            - ActiveWithProblems
+            - UpdateFailed
+    deletable:
+      when:
+        - path: Status.StatusCode
+          in:
+            - Active
+            - ActiveWithProblems
+            - CreationFailed
+            - UpdateFailed
+            - DeletionFailed

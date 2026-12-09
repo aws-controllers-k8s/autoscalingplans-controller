@@ -5,12 +5,48 @@
             "Effect": "Allow",
             "Action": [
               "autoscaling-plans:*",
+              "autoscaling:DescribeAutoScalingGroups",
+              "autoscaling:UpdateAutoScalingGroup",
+              "autoscaling:PutScalingPolicy",
+              "autoscaling:DescribePolicies",
+              "autoscaling:DeletePolicy",
+              "autoscaling:DescribeScheduledActions",
+              "autoscaling:BatchPutScheduledUpdateGroupAction",
+              "autoscaling:BatchDeleteScheduledAction",
+              "application-autoscaling:RegisterScalableTarget",
+              "application-autoscaling:DescribeScalableTargets",
+              "application-autoscaling:DeregisterScalableTarget",
+              "application-autoscaling:PutScalingPolicy",
+              "application-autoscaling:DescribeScalingPolicies",
+              "application-autoscaling:DeleteScalingPolicy",
+              "dynamodb:DescribeTable",
+              "dynamodb:UpdateTable",
+              "ecs:DescribeServices",
+              "ecs:UpdateService",
+              "ec2:DescribeSpotFleetRequests",
+              "ec2:ModifySpotFleetRequest",
+              "rds:DescribeDBClusters",
+              "rds:DescribeDBInstances",
               "cloudwatch:PutMetricAlarm",
               "cloudwatch:DeleteAlarms",
               "cloudwatch:DescribeAlarms",
+              "cloudwatch:GetMetricData",
               "cloudformation:ListStackResources"
             ],
             "Resource": "*"
+        },
+        {
+            "Effect": "Allow",
+            "Action": "iam:CreateServiceLinkedRole",
+            "Resource": "*",
+            "Condition": {
+                "StringEquals": {
+                    "iam:AWSServiceName": [
+                        "autoscaling-plans.amazonaws.com",
+                        "dynamodb.application-autoscaling.amazonaws.com"
+                    ]
+                }
+            }
         }
     ]
 }

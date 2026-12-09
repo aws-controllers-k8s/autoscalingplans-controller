@@ -29,7 +29,7 @@ description: |-
   Please follow the following link: [Red Hat OpenShift](https://aws-controllers-k8s.github.io/community/docs/user-docs/openshift/)
 samples:
 - kind: ScalingPlan
-  spec: '{}'
+  spec: '{"scalingPlanName":"example-scaling-plan","applicationSource":{"tagFilters":[{"key":"environment","values":["production"]}]},"scalingInstructions":[{"serviceNamespace":"dynamodb","resourceID":"table/example-table","scalableDimension":"dynamodb:table:ReadCapacityUnits","minCapacity":1,"maxCapacity":5,"targetTrackingConfigurations":[{"predefinedScalingMetricSpecification":{"predefinedScalingMetricType":"DynamoDBReadCapacityUtilization"},"targetValue":70}]}]}'
 maintainers:
 - name: "autoscalingplans maintainer team"
   email: "ack-maintainers@amazon.com"

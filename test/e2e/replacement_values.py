@@ -14,5 +14,24 @@
 Auto Scaling Plans-specific test variables.
 """
 
-REPLACEMENT_VALUES = {
-}
+from e2e.bootstrap_resources import TAG_KEY, get_bootstrap_resources
+
+def get_replacement_values():
+    """Get replacement values from bootstrap resources."""
+    try:
+        table = get_bootstrap_resources().DynamoDBTable
+        return {
+            "TABLE_NAME": table.name,
+            "TAG_KEY": TAG_KEY,
+            "TAG_VALUE": table.name,
+        }
+    except FileNotFoundError:
+        # The bootstrap file only exists after service_bootstrap has run. Any
+        # other error means the bootstrap is broken and should fail loudly.
+        return {
+            "TABLE_NAME": "",
+            "TAG_KEY": TAG_KEY,
+            "TAG_VALUE": "",
+        }
+
+REPLACEMENT_VALUES = get_replacement_values()
