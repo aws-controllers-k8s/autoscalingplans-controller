@@ -3,7 +3,7 @@ module github.com/aws-controllers-k8s/autoscalingplans-controller
 go 1.26.0
 
 require (
-	github.com/aws-controllers-k8s/runtime v0.68.0
+	github.com/aws-controllers-k8s/runtime v0.69.0
 	github.com/spf13/pflag v1.0.10
 	k8s.io/apimachinery v0.37.3
 	k8s.io/client-go v0.37.0
