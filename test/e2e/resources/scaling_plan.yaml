@@ -1,0 +1,21 @@
+apiVersion: autoscalingplans.services.k8s.aws/v1alpha1
+kind: ScalingPlan
+metadata:
+  name: $SCALING_PLAN_NAME
+spec:
+  scalingPlanName: $SCALING_PLAN_NAME
+  applicationSource:
+    tagFilters:
+      - key: $TAG_KEY
+        values:
+          - $TAG_VALUE
+  scalingInstructions:
+    - serviceNamespace: dynamodb
+      resourceID: table/$TABLE_NAME
+      scalableDimension: dynamodb:table:ReadCapacityUnits
+      minCapacity: 1
+      maxCapacity: 5
+      targetTrackingConfigurations:
+        - predefinedScalingMetricSpecification:
+            predefinedScalingMetricType: DynamoDBReadCapacityUtilization
+          targetValue: 70

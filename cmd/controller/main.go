@@ -41,6 +41,8 @@ import (
 	svctypes "github.com/aws-controllers-k8s/autoscalingplans-controller/apis/v1alpha1"
 	svcresource "github.com/aws-controllers-k8s/autoscalingplans-controller/pkg/resource"
 
+	_ "github.com/aws-controllers-k8s/autoscalingplans-controller/pkg/resource/scaling_plan"
+
 	"github.com/aws-controllers-k8s/autoscalingplans-controller/pkg/version"
 )
 

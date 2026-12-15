@@ -17,13 +17,19 @@ import logging
 from acktest.bootstrapping import Resources, BootstrapFailureException
 
 from e2e import bootstrap_directory
-from e2e.bootstrap_resources import BootstrapResources
+from e2e.bootstrap_resources import BootstrapResources, TaggedDynamoDBTable
 
 def service_bootstrap() -> Resources:
     logging.getLogger().setLevel(logging.INFO)
 
     resources = BootstrapResources(
-        # TODO: Add bootstrapping when you have defined the resources
+        DynamoDBTable=TaggedDynamoDBTable(
+            name_prefix="ack-scaling-plan",
+            attribute_definitions=[{"AttributeName": "id", "AttributeType": "S"}],
+            key_schema=[{"AttributeName": "id", "KeyType": "HASH"}],
+            stream_specification={"StreamEnabled": False},
+            provisioned_throughput={"ReadCapacityUnits": 1, "WriteCapacityUnits": 1},
+        ),
     )
 
     try:

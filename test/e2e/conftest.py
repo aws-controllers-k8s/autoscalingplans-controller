@@ -42,4 +42,4 @@ def k8s_client():
 
 @pytest.fixture(scope='module')
 def autoscalingplans_client():
-    return boto3.client('autoscalingplans')
+    return boto3.client('autoscaling-plans')

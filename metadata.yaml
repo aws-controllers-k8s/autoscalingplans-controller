@@ -1,6 +1,6 @@
 service:
-  full_name: AWS Auto Scaling
-  short_name: Auto Scaling
+  full_name: AWS Auto Scaling Plans
+  short_name: Scaling Plans
   documentation: https://docs.aws.amazon.com/autoscaling/plans/userguide/what-is-a-scaling-plan.html
 api_versions:
   - api_version: v1alpha1

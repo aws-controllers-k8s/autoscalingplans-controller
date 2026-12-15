@@ -23,6 +23,26 @@ rules:
   - list
   - watch
 - apiGroups:
+  - autoscalingplans.services.k8s.aws
+  resources:
+  - scalingplans
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - autoscalingplans.services.k8s.aws
+  resources:
+  - scalingplans/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
   - services.k8s.aws
   resources:
   - fieldexports
